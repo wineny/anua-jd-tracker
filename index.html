@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>채용공고 게시 현황 · ANUA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  :root{
+    --paper:#F4F2EC; --paper-2:#EEEBE2; --surface:#FCFBF7; --surface-2:#FFFFFF;
+    --ink:#1C1B17; --ink-soft:#54514A; --muted:#928E83; --faint:#B7B2A6;
+    --line:#E3DFD4; --line-strong:#D3CEC1;
+    --brand:#234B43; --brand-soft:#E5ECE7;
+    --ok:#2E7155; --ok-bg:#E7F1EA; --ok-line:#BFD9CC;
+    --no:#B5443B; --no-bg:#F8E9E6; --no-line:#EBC4BD;
+    --maybe:#9A7016; --maybe-bg:#F6EEDB; --maybe-line:#E4D2A6;
+    --mono:'IBM Plex Mono',ui-monospace,monospace;
+    --kr:'Pretendard',system-ui,sans-serif;
+    --disp:'Fraunces',Georgia,serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+  body{
+    font-family:var(--kr); color:var(--ink); background:var(--paper);
+    background-image:radial-gradient(circle at 1px 1px, rgba(28,27,23,.045) 1px, transparent 0);
+    background-size:22px 22px;
+    line-height:1.5; padding:0 0 80px;
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:0 32px}
+
+  /* ---------- header ---------- */
+  header.top{padding:54px 0 26px}
+  .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.32em;text-transform:uppercase;
+    color:var(--muted);display:flex;align-items:center;gap:10px;margin-bottom:16px}
+  .eyebrow::before{content:"";width:26px;height:1px;background:var(--line-strong)}
+  h1{font-family:var(--disp);font-weight:400;font-size:clamp(34px,5vw,54px);line-height:1.02;
+    letter-spacing:-.015em;color:var(--ink)}
+  h1 em{font-style:italic;color:var(--brand)}
+  .sub{margin-top:14px;color:var(--ink-soft);font-size:15.5px;max-width:60ch}
+  .sync{margin-top:22px;display:flex;flex-wrap:wrap;gap:8px 22px;font-family:var(--mono);
+    font-size:11.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:16px}
+  .sync b{color:var(--ink-soft);font-weight:500}
+  .sync .live{color:var(--ok);font-weight:500}
+  .sync .stale{color:var(--maybe);font-weight:500}
+
+  /* ---------- summary ---------- */
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);
+    border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:8px 0 34px}
+  .stat{background:var(--surface);padding:22px 22px 20px;position:relative}
+  .stat .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+  .stat .v{font-family:var(--disp);font-size:46px;line-height:1;margin-top:14px;letter-spacing:-.02em}
+  .stat .u{font-size:14px;color:var(--faint);font-family:var(--kr);margin-left:4px}
+  .stat .note{font-size:12px;color:var(--ink-soft);margin-top:8px}
+  .stat.alert .v{color:var(--no)} .stat.alert{background:linear-gradient(180deg,var(--no-bg),var(--surface) 65%)}
+  .stat.warn .v{color:var(--maybe)}
+  .stat.good .v{color:var(--ok)}
+  .stat .bar{position:absolute;left:0;top:0;height:3px;width:100%}
+  .stat.alert .bar{background:var(--no)} .stat.warn .bar{background:var(--maybe)} .stat.good .bar{background:var(--ok)}
+
+  /* ---------- toolbar ---------- */
+  .toolbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+  .search{flex:1;min-width:220px;position:relative}
+  .search input{width:100%;font-family:var(--kr);font-size:14.5px;color:var(--ink);
+    background:var(--surface);border:1px solid var(--line-strong);border-radius:10px;
+    padding:11px 14px 11px 38px;outline:none;transition:.18s}
+  .search input:focus{border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}
+  .search svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--muted)}
+  .chips{display:flex;gap:7px;flex-wrap:wrap}
+  .chip{font-family:var(--mono);font-size:12px;letter-spacing:.02em;padding:8px 14px;border-radius:999px;
+    border:1px solid var(--line-strong);background:var(--surface);color:var(--ink-soft);cursor:pointer;transition:.16s;white-space:nowrap}
+  .chip:hover{border-color:var(--muted)}
+  .chip.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+  .chip .n{opacity:.6;margin-left:6px}
+
+  /* ---------- table ---------- */
+  .panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  table{width:100%;border-collapse:collapse}
+  thead th{position:sticky;top:0;z-index:3;background:var(--paper-2);
+    font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--ink-soft);font-weight:600;text-align:left;padding:14px 18px;
+    border-bottom:1px solid var(--line-strong)}
+  thead th.plat{text-align:center;width:128px}
+  thead th .ph{display:flex;flex-direction:column;align-items:center;gap:3px}
+  thead th .ph small{font-family:var(--kr);font-size:9.5px;letter-spacing:.02em;text-transform:none;color:var(--faint);font-weight:400}
+  tbody td{padding:0;border-bottom:1px solid var(--line);vertical-align:middle}
+  tbody tr:last-child td{border-bottom:none}
+  tbody tr{transition:background .14s}
+  tbody tr:hover{background:#FBF7EE}
+  .posc{padding:15px 18px;max-width:1px}
+  .ptitle{font-size:14.5px;font-weight:600;color:var(--ink);line-height:1.35;letter-spacing:-.01em;
+    display:flex;align-items:baseline;gap:8px}
+  .pid{font-family:var(--mono);font-size:11px;color:var(--faint);flex:none}
+  .pmeta{display:flex;gap:8px;align-items:center;margin-top:6px}
+  .tag{font-family:var(--mono);font-size:10.5px;color:var(--muted);background:var(--paper-2);
+    border:1px solid var(--line);border-radius:5px;padding:2px 7px}
+  .rowflag{font-family:var(--mono);font-size:10px;letter-spacing:.06em;padding:2px 7px;border-radius:5px}
+  .rowflag.miss{color:var(--no);background:var(--no-bg);border:1px solid var(--no-line)}
+  .rowflag.maybe{color:var(--maybe);background:var(--maybe-bg);border:1px solid var(--maybe-line)}
+
+  td.cell{text-align:center}
+  .pill{display:inline-flex;align-items:center;gap:7px;font-family:var(--mono);font-size:12px;font-weight:500;
+    padding:7px 13px;border-radius:8px;border:1px solid transparent;text-decoration:none;
+    transition:.15s;cursor:default;min-width:92px;justify-content:center}
+  .dot{width:7px;height:7px;border-radius:50%;flex:none}
+  .pill.ok{color:var(--ok);background:var(--ok-bg);border-color:var(--ok-line);cursor:pointer}
+  .pill.ok .dot{background:var(--ok)}
+  .pill.no{color:var(--no);background:var(--no-bg);border-color:var(--no-line);cursor:pointer}
+  .pill.no .dot{background:var(--no)}
+  .pill.maybe{color:var(--maybe);background:var(--maybe-bg);border-color:var(--maybe-line)}
+  .pill.maybe .dot{background:var(--maybe)}
+  .pill.ok:hover{background:#dceadf;box-shadow:0 1px 0 var(--ok-line)}
+  .pill.no:hover{background:#f3ddd8}
+  .pill .arrow{opacity:0;width:0;overflow:hidden;transition:.16s;white-space:nowrap}
+  .pill.ok:hover .arrow,.pill.no:hover .arrow{opacity:1;width:auto}
+  .pill .lbl-hover{display:none}
+  .pill.no:hover .lbl-main{display:none}
+  .pill.no:hover .lbl-hover{display:inline}
+
+  .empty{padding:54px;text-align:center;color:var(--muted);font-size:14.5px;display:none}
+  .empty.show{display:block}
+
+  /* ---------- legend / footer ---------- */
+  .legend{display:flex;flex-wrap:wrap;gap:18px;margin-top:18px;font-family:var(--mono);font-size:11.5px;color:var(--ink-soft);align-items:center}
+  .legend .li{display:flex;align-items:center;gap:7px}
+  .legend .dot{width:8px;height:8px;border-radius:50%}
+  .legend .sep{flex:1}
+  .legend .hint{color:var(--faint)}
+  .resultcount{font-family:var(--mono);font-size:12px;color:var(--muted);margin:0 0 12px}
+
+  /* staggered reveal */
+  tbody tr{animation:rise .5s cubic-bezier(.2,.7,.3,1) both}
+  @keyframes rise{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+
+  @media(max-width:780px){
+    .stats{grid-template-columns:repeat(2,1fr)}
+    .wrap{padding:0 18px}
+    thead th.plat{width:auto}
+    .pill{min-width:0;padding:7px 10px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="eyebrow">Recruitment Ops · 게시 현황 관제</div>
+    <h1>3개 채용 플랫폼,<br><em>빠진 곳</em>을 한눈에.</h1>
+    <p class="sub">노션에 등록된 채용 포지션을 기준으로 원티드·사람인·리멤버에 빠짐없이 올라가 있는지 매일 대조합니다. 누락된 칸은 위로, 붉게 모입니다.</p>
+    <div class="sync">
+      <span>마지막 동기화</span>
+      <span><b>원티드</b> · <span class="live">방금 전 · CSV(공식 API 예정)</span></span>
+      <span><b>사람인</b> · <span class="stale">미연동 · 공식 API 키 신청 필요</span></span>
+      <span><b>리멤버</b> · <span class="live">방금 전 · 법인명 화면 자동조회</span></span>
+    </div>
+  </header>
+
+  <section class="stats" id="stats"></section>
+
+  <div class="toolbar">
+    <label class="search">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      <input id="q" type="text" placeholder="포지션명 검색 (예: 마케팅, RA, 인턴)">
+    </label>
+    <div class="chips" id="chips">
+      <button class="chip on" data-f="all">전체 <span class="n" id="c-all"></span></button>
+      <button class="chip" data-f="missing">누락 있음 <span class="n" id="c-missing"></span></button>
+      <button class="chip" data-f="unknown">확인 필요 <span class="n" id="c-unknown"></span></button>
+      <button class="chip" data-f="full">완전 게시 <span class="n" id="c-full"></span></button>
+    </div>
+  </div>
+
+  <p class="resultcount" id="rc"></p>
+
+  <div class="panel">
+    <table>
+      <thead>
+        <tr>
+          <th>포지션 <span style="color:var(--faint)">· 노션 기준</span></th>
+          <th class="plat"><div class="ph">원티드<small>공식 API</small></div></th>
+          <th class="plat"><div class="ph">사람인<small>API 연동 전</small></div></th>
+          <th class="plat"><div class="ph">리멤버<small>법인명 자동조회</small></div></th>
+        </tr>
+      </thead>
+      <tbody id="tb"></tbody>
+    </table>
+    <div class="empty" id="empty">검색 결과가 없어요.</div>
+  </div>
+
+  <div class="legend">
+    <span class="li"><span class="dot" style="background:var(--ok)"></span>게시됨 — 칸 클릭 시 공고로 이동</span>
+    <span class="li"><span class="dot" style="background:var(--no)"></span>누락 — 클릭 시 그 플랫폼에 올리러 가기</span>
+    <span class="li"><span class="dot" style="background:var(--maybe)"></span>확인 필요 — 자동 조회 불가, 직접 확인</span>
+    <span class="sep"></span>
+    <span class="hint">실데이터 · 원티드 67건(CSV) · 리멤버 70건(실조회) · 사람인 미연동</span>
+  </div>
+
+</div>
+
+<script>
+const PLATFORMS = {
+  wanted:   {name:'원티드', search:'https://www.wanted.co.kr/search?query=%EC%95%84%EB%88%84%EC%95%84', post:'https://www.wanted.co.kr/'},
+  saramin:  {name:'사람인', search:'https://www.saramin.co.kr/zf_user/search?searchword=%EC%95%84%EB%88%84%EC%95%84', post:'https://www.saramin.co.kr/zf_user/recruit/registration'},
+  remember: {name:'리멤버', search:'https://career.rememberapp.co.kr/job/postings?search=%7B%22organizationType%22%3A%22without_headhunter%22%2C%22applicationType%22%3A%22all%22%2C%22keywords%22%3A%5B%22%EB%8D%94%ED%8C%8C%EC%9A%B4%EB%8D%94%EC%A6%88%22%5D%7D', post:'https://career.rememberapp.co.kr/job/postings?search=%7B%22organizationType%22%3A%22without_headhunter%22%2C%22applicationType%22%3A%22all%22%2C%22keywords%22%3A%5B%22%EB%8D%94%ED%8C%8C%EC%9A%B4%EB%8D%94%EC%A6%88%22%5D%7D'}
+};
+const DATA = [{"id": 364604, "title": "[인턴] [아누아 ANUA] 중동/러시아 CIS 인플루언서 마케팅", "career": "신입·인턴", "wanted": {"status": "posted", "url": "https://www.wanted.co.kr/wd/364604"}, "saramin": {"status": "unknown"}, "remember": {"status": "posted"}}, {"id": 364590, "title": "글로벌 화장품 인허가 RA(Regulatory Affairs) 리더 (Global)", "career": "경력 10-15년", "wanted": {"status": "posted", "url": "https://www.wanted.co.kr/wd/364590"}, "saramin": {"status": "unknown"}, "remember": {"status": "posted"}}, {"id": 364605, "title": "[인턴] [아누아 ANUA] 글로벌 GTM 플래닝", "career": "신입·인턴", "wanted": {"status": "posted", "url": "https://www.wanted.co.kr/wd/364605"}, "saramin": {"status": "unknown"}, "remember": {"status": "posted"}}, {"id": 364544, "title": "[인턴] [아누아 ANUA] 한국 전략 리서치 RA", "career": "신입·인턴", "wanted": {"status": "posted", "url": "https://www.wanted.co.kr/wd/364544"}, "saramin": {"status": "unknown"}, "remember": {"status": "posted"}}, {"id": 364522, "title": "[아누아 ANUA] 글로벌 뷰티 화장품 / 틱톡샵 컨텐츠·퍼포먼스 마케팅", "career": "경력 1-10년", "wanted": {"status": "posted", "url": "https://www.wanted.co.kr/wd/364522"}, "saramin": {"status": "unknown"}, "remember": {"status": "posted"}}, {"id": 364515, "title": "[아누아 ANUA] 글로벌 뷰티 화장품 / 글로벌 인플루언서 마케팅 리드 (북미권)", "career": "경력 5-15년", "wanted": {"status": "posted", "url": "https://www.wanted.co.kr/wd/364515"}, "saramin": {"status": "unknown"}, "remember": {"status": "posted"}}, {"id": 364570, "title": "[아누아 ANUA] 사업부 제품 출시 및 운영 PM", "career": "경력 2-10년", "wanted": {"status": "posted", "url": "https://www.wanted.co.kr/wd/364570"}, "saramin": {"status": "unknown"}, "remember": {"status": "posted"}}, {"id": 364559, "title": "[아누아 ANUA] 글로벌 어카운트 세일즈 매니저", "career": "경력 1-5년", "wanted": {"status": "posted", "url": "https://www.wanted.co.kr/wd/364559"}, "saramin": {"status": "unknown"}, "remember": {"status": "posted"}}, {"id": 364514, "title": "[아누아 ANUA] 글로벌 뷰티 화장품 / 북미권 인플루언서 마케팅 매니저", "career": "경력 1년 이상", "wanted": {"status": "posted", "url": "https://www.wanted.co.kr/wd/364514"}, "saramin": {"status": "unknown"}, "remember": {"status": "posted"}}, {"id": 364606, "title": "패키지 디자인 (파트리더)", "career": "경력 8-12년", "wanted": {"status": "posted", "url": "https://www.wanted.co.kr/wd/364606"}, "saramin": {"status": "unknown"}, "remember": {"status": "posted"}}, {"id": 364587, "title": "[아누아 ANUA] 영국 세일즈 매니저", "career": "경력 2-5년", "wanted": {"status": "posted", "url": "https://www.wanted.co.kr/wd/364587"}, "saramin": {"status": "unknown"}, "remember": {"status": "posted"}}, {"id": 364569, "title": "[프로젝트21] 콘텐츠 마케팅 매니저", "career": "경력 3-10년", "wanted": {"status": "posted", "url": "https://www.wanted.co.kr/wd/364569"}, "saramin": {"status": "unknown"}, "remember": {"status": "posted"}}, {"id": 364520, "title": "[아누아 ANUA] 화장품 구매 매니저~Sr.매니저", "career": "경력 5-10년", "wanted": {"status": "posted", "url": "https://www.wanted.co.kr/wd/364520"}, "saramin": {"status": "unknown"}, "remember": {"status": "posted"}}, {"id": 364556, "title": "[SCM] 국내·해외 물류센터 운영 담당자", "career": "경력 1-5년", "wanted": {"status": "posted", "url": "https://www.wanted.co.kr/wd/364556"}, "saramin": {"status": "unknown"}, "remember": {"status": "missing"}}, {"id": 364583, "title": "글로벌 Demand & Supply Planner Sr.매니저", "career": "경력 3년 이상", "wanted": {"status": "posted", "url": "https://www.wanted.co.kr/wd/364583"}, "saramin": {"status": "unknown"}, "remember": {"status": "posted"}}, {"id": 364526, "title": "[인턴] [프롬랩스] 헤어케어 브랜드 글로벌 콘텐츠 마케팅", "career": "신입·인턴", "wanted": {"status": "posted", "url": "https://www.wanted.co.kr/wd/364526"}, "saramin": {"status": "unknown"}, "remember": {"status": "missing"}}, {"id": 364602, "title": "[아누아 ANUA] 대만 인플루언서 마케팅 & PR 매니저", "career": "경력 2년 이상", "wanted": {"status": "posted", "url": "https://www.wanted.co.kr/wd/364602"}, "saramin": {"status": "unknown"}, "remember": {"status": "posted"}}, {"id": 364600, "title": "[아누아 ANUA] 홍콩 인플루언서 마케팅 & PR 매니저", "career": "경력 2년 이상", "wanted": {"status": "posted", "url": "https://www.wanted.co.kr/wd/364600"}, "saramin": {"status": "unknown"}, "remember": {"status": "posted"}}, {"id": 364562, "title": "[아누아 ANUA] 뷰티 인플루언서 마케터", "career": "경력 2-10년", "wanted": {"status": "posted", "url": "https://www.wanted.co.kr/wd/364562"}, "saramin": {"status": "unknown"}, "remember": {"status": "posted"}}, {"id": 364538, "title": "신사업 전략기획 매니저", "career": "경력 2-7년", "wanted": {"status": "posted", "url": "https://www.wanted.co.kr/wd/364538"}, "saramin": {"status": "unknown"}, "remember": {"status": "posted"}}, {"id": 366162, "title": "[프롬랩스] 한국 온오프라인MD", "career": "경력 1-10년", "wanted": {"status": "posted", "url": "https://www.wanted.co.kr/wd/366162"}, "saramin": {"status": "unknown"}, "remember": {"status": "posted"}}, {"id": 364560, "title": "[아누아 ANUA] 글로벌 어카운트 세일즈 Sr. 매니저", "career": "경력 6-12년", "wanted": {"status": "posted", "url": "https://www.wanted.co.kr/wd/364560"}, "saramin": {"status": "unknown"}, "remember": {"status": "posted"}}, {"id": 364552, "title": "화장품 품질(QA) 매니저~Sr.매니저", "career": "경력 5년 이상", "wanted": {"status": "posted", "url": "https://www.wanted.co.kr/wd/364552"}, "saramin": {"status": "unknown"}, "remember": {"status": "posted"}}, {"id": 364519, "title": "[인턴] [아누아 ANUA] 글로벌 뷰티 화장품 / 북미권 인플루언서 마케팅", "career": "신입·인턴", "wanted": {"status": "posted", "url": "https://www.wanted.co.kr/wd/364519"}, "saramin": {"status": "unknown"}, "remember": {"status": "posted"}}, {"id": 364581, "title": "[아누아 ANUA] 한국 퍼포먼스마케팅 매니저", "career": "경력 2-7년", "wanted": {"status": "posted", "url": "https://www.wanted.co.kr/wd/364581"}, "saramin": {"status": "unknown"}, "remember": {"status": "posted"}}, {"id": 364565, "title": "[아누아 ANUA] 글로벌 상품기획/개발 리드 (팀장급)", "career": "경력 10-20년", "wanted": {"status": "posted", "url": "https://www.wanted.co.kr/wd/364565"}, "saramin": {"status": "unknown"}, "remember": {"status": "posted"}}, {"id": 364523, "title": "[아누아 ANUA] 글로벌 뷰티 화장품 / 북미권 인플루언서 마케팅 파트너십 매니저", "career": "경력 3년 이상", "wanted": {"status": "posted", "url": "https://www.wanted.co.kr/wd/364523"}, "saramin": {"status": "unknown"}, "remember": {"status": "posted"}}, {"id": 364603, "title": "[프로젝트21] 반려동물 브랜드 온/오프라인 MD", "career": "경력 1-8년", "wanted": {"status": "posted", "url": "https://www.wanted.co.kr/wd/364603"}, "saramin": {"status": "unknown"}, "remember": {"status": "posted"}}, {"id": 364546, "title": "[아누아 ANUA] 글로벌 뷰티 화장품 브랜드 / 온오프라인 MD", "career": "경력 5-15년", "wanted": {"status": "posted", "url": "https://www.wanted.co.kr/wd/364546"}, "saramin": {"status": "unknown"}, "remember": {"status": "posted"}}, {"id": 364553, "title": "[인턴] [프롬랩스] 콘텐츠 마케팅", "career": "신입·인턴", "wanted": {"status": "posted", "url": "https://www.wanted.co.kr/wd/364553"}, "saramin": {"status": "unknown"}, "remember": {"status": "posted"}}, {"id": 364574, "title": "SCM 글로벌 파트 물류 수출 포워딩 매니저", "career": "경력 2-7년", "wanted": {"status": "posted", "url": "https://www.wanted.co.kr/wd/364574"}, "saramin": {"status": "unknown"}, "remember": {"status": "posted"}}, {"id": 364539, "title": "[아누아 ANUA] 글로벌 GTM 플래닝 매니저 (리서치)", "career": "경력 1-15년", "wanted": {"status": "posted", "url": "https://www.wanted.co.kr/wd/364539"}, "saramin": {"status": "unknown"}, "remember": {"status": "posted"}}, {"id": 364554, "title": "[아누아 ANUA] 캠페인 리드 시니어 매니저", "career": "경력 2-10년", "wanted": {"status": "posted", "url": "https://www.wanted.co.kr/wd/364554"}, "saramin": {"status": "unknown"}, "remember": {"status": "posted"}}, {"id": 364598, "title": "[인턴] [아누아 ANUA] 일본 전략 리서치 RA", "career": "신입·인턴", "wanted": {"status": "posted", "url": "https://www.wanted.co.kr/wd/364598"}, "saramin": {"status": "unknown"}, "remember": {"status": "posted"}}, {"id": 364535, "title": "[아누아 ANUA] 글로벌 제품운영 매니저 (Product Operations)", "career": "경력 1-10년", "wanted": {"status": "posted", "url": "https://www.wanted.co.kr/wd/364535"}, "saramin": {"status": "unknown"}, "remember": {"status": "posted"}}, {"id": 364541, "title": "[인턴] [아누아 ANUA] 일본 인플루언서 마케팅 (전환형)", "career": "신입·인턴", "wanted": {"status": "posted", "url": "https://www.wanted.co.kr/wd/364541"}, "saramin": {"status": "unknown"}, "remember": {"status": "missing"}}, {"id": 364529, "title": "[아누아 ANUA] 이천 화장품 물류센터 품질관리(QC)", "career": "경력 5년 이상", "wanted": {"status": "posted", "url": "https://www.wanted.co.kr/wd/364529"}, "saramin": {"status": "unknown"}, "remember": {"status": "posted"}}, {"id": 364537, "title": "[아누아 ANUA] 발주&수출 매니저", "career": "경력 2-7년", "wanted": {"status": "posted", "url": "https://www.wanted.co.kr/wd/364537"}, "saramin": {"status": "unknown"}, "remember": {"status": "posted"}}, {"id": 364548, "title": "[인턴] [아누아 ANUA] 한국 뷰티 브랜드 인플루언서 마케팅 (전환형)", "career": "신입·인턴", "wanted": {"status": "posted", "url": "https://www.wanted.co.kr/wd/364548"}, "saramin": {"status": "unknown"}, "remember": {"status": "missing"}}, {"id": 364576, "title": "재무 계획 및 분석 (FP&A) 시니어 매니저", "career": "경력 3-6년", "wanted": {"status": "posted", "url": "https://www.wanted.co.kr/wd/364576"}, "saramin": {"status": "unknown"}, "remember": {"status": "posted"}}, {"id": 364585, "title": "[인턴] [아누아 ANUA] 글로벌 마케팅 전략 (PR/파트너십)", "career": "신입·인턴", "wanted": {"status": "posted", "url": "https://www.wanted.co.kr/wd/364585"}, "saramin": {"status": "unknown"}, "remember": {"status": "posted"}}, {"id": 364610, "title": "[아누아 ANUA] 화장품 연구원(R&D)", "career": "경력 7-17년", "wanted": {"status": "posted", "url": "https://www.wanted.co.kr/wd/364610"}, "saramin": {"status": "unknown"}, "remember": {"status": "posted"}}, {"id": 364542, "title": "[아누아 ANUA] 일본 커머스 영상 기획·제작 매니저", "career": "경력 3-8년", "wanted": {"status": "posted", "url": "https://www.wanted.co.kr/wd/364542"}, "saramin": {"status": "unknown"}, "remember": {"status": "missing"}}, {"id": 364547, "title": "[아누아 ANUA] 일본 브랜드 캠페인 마케팅 매니저", "career": "경력 3-8년", "wanted": {"status": "posted", "url": "https://www.wanted.co.kr/wd/364547"}, "saramin": {"status": "unknown"}, "remember": {"status": "posted"}}, {"id": 364597, "title": "[인턴] [아누아 ANUA] 일본 온라인 MD", "career": "신입·인턴", "wanted": {"status": "posted", "url": "https://www.wanted.co.kr/wd/364597"}, "saramin": {"status": "unknown"}, "remember": {"status": "posted"}}, {"id": 364557, "title": "[아누아 ANUA] 일본 브랜드 경험 마케팅 Specialist", "career": "경력 1-10년", "wanted": {"status": "posted", "url": "https://www.wanted.co.kr/wd/364557"}, "saramin": {"status": "unknown"}, "remember": {"status": "posted"}}, {"id": 364612, "title": "비주얼 리터처 (매니저)", "career": "경력 3-8년", "wanted": {"status": "posted", "url": "https://www.wanted.co.kr/wd/364612"}, "saramin": {"status": "unknown"}, "remember": {"status": "posted"}}, {"id": 364579, "title": "[아누아 ANUA] 일본 B2B 세일즈 매니저~Sr. 매니저", "career": "경력 3-10년", "wanted": {"status": "posted", "url": "https://www.wanted.co.kr/wd/364579"}, "saramin": {"status": "unknown"}, "remember": {"status": "posted"}}, {"id": 367907, "title": "[인턴] [아누아 ANUA] 북미 영상 콘텐츠 마케팅", "career": "신입·인턴", "wanted": {"status": "posted", "url": "https://www.wanted.co.kr/wd/367907"}, "saramin": {"status": "unknown"}, "remember": {"status": "missing"}}, {"id": 367567, "title": "[FROMLABS] 글로벌 헤어케어 브랜드 / 콘텐츠 크리에이터(마케팅 매니저)", "career": "경력 3-10년", "wanted": {"status": "posted", "url": "https://www.wanted.co.kr/wd/367567"}, "saramin": {"status": "unknown"}, "remember": {"status": "posted"}}, {"id": 364608, "title": "[아누아 ANUA] 글로벌 리테일 플래닝 매니저", "career": "경력 2-15년", "wanted": {"status": "posted", "url": "https://www.wanted.co.kr/wd/364608"}, "saramin": {"status": "unknown"}, "remember": {"status": "posted"}}, {"id": 364591, "title": "글로벌 화장품 인허가 RA (Sr.매니저)(Global)", "career": "경력 5-9년", "wanted": {"status": "posted", "url": "https://www.wanted.co.kr/wd/364591"}, "saramin": {"status": "unknown"}, "remember": {"status": "posted"}}, {"id": 364593, "title": "글로벌 화장품 인허가 RA(매니저~Sr.매니저)(Asia)", "career": "경력 3-9년", "wanted": {"status": "posted", "url": "https://www.wanted.co.kr/wd/364593"}, "saramin": {"status": "unknown"}, "remember": {"status": "posted"}}, {"id": 364596, "title": "[인턴] [아누아 ANUA] 일본 SNS 운영/콘텐츠 기획 (전환형)", "career": "신입·인턴", "wanted": {"status": "posted", "url": "https://www.wanted.co.kr/wd/364596"}, "saramin": {"status": "unknown"}, "remember": {"status": "missing"}}, {"id": 364577, "title": "[아누아 ANUA] 일본 온라인 MD 매니저~Sr.매니저", "career": "경력 3-15년", "wanted": {"status": "posted", "url": "https://www.wanted.co.kr/wd/364577"}, "saramin": {"status": "unknown"}, "remember": {"status": "posted"}}, {"id": 364572, "title": "[아누아 ANUA] 오프라인 MD Specialist", "career": "경력 2-5년", "wanted": {"status": "posted", "url": "https://www.wanted.co.kr/wd/364572"}, "saramin": {"status": "unknown"}, "remember": {"status": "posted"}}, {"id": 364558, "title": "[아누아 ANUA] 브랜드 컴플라이언스 Sr. 매니저", "career": "경력 7-12년", "wanted": {"status": "posted", "url": "https://www.wanted.co.kr/wd/364558"}, "saramin": {"status": "unknown"}, "remember": {"status": "posted"}}, {"id": 364545, "title": "글로벌 화장품 인허가 RA 리더 (Asia)", "career": "경력 10-15년", "wanted": {"status": "posted", "url": "https://www.wanted.co.kr/wd/364545"}, "saramin": {"status": "unknown"}, "remember": {"status": "posted"}}, {"id": 364528, "title": "[인턴] [아누아 ANUA] 홍콩 인플루언서 마케팅", "career": "신입·인턴", "wanted": {"status": "posted", "url": "https://www.wanted.co.kr/wd/364528"}, "saramin": {"status": "unknown"}, "remember": {"status": "posted"}}, {"id": 364534, "title": "품질팀 QC 파트 리더", "career": "경력 10년 이상", "wanted": {"status": "posted", "url": "https://www.wanted.co.kr/wd/364534"}, "saramin": {"status": "unknown"}, "remember": {"status": "posted"}}, {"id": 364521, "title": "[아누아 ANUA] 글로벌 뷰티 화장품 / 글로벌 그로스·퍼포먼스 마케팅", "career": "경력 1-5년", "wanted": {"status": "posted", "url": "https://www.wanted.co.kr/wd/364521"}, "saramin": {"status": "unknown"}, "remember": {"status": "missing"}}, {"id": 364518, "title": "[아누아 ANUA] 글로벌 뷰티 화장품 / 북미 제품·그로스 전략 매니저~리드급", "career": "경력 5년 이상", "wanted": {"status": "posted", "url": "https://www.wanted.co.kr/wd/364518"}, "saramin": {"status": "unknown"}, "remember": {"status": "missing"}}, {"id": 364563, "title": "[재무] 회계팀 Sr.매니저", "career": "경력 7-10년", "wanted": {"status": "posted", "url": "https://www.wanted.co.kr/wd/364563"}, "saramin": {"status": "unknown"}, "remember": {"status": "posted"}}, {"id": 364530, "title": "[피플] HRBP HR Business Partner", "career": "경력 5-15년", "wanted": {"status": "posted", "url": "https://www.wanted.co.kr/wd/364530"}, "saramin": {"status": "unknown"}, "remember": {"status": "posted"}}, {"id": 364613, "title": "컨텐츠 디자이너 (Sr.매니저)", "career": "경력 4년 이상", "wanted": {"status": "posted", "url": "https://www.wanted.co.kr/wd/364613"}, "saramin": {"status": "unknown"}, "remember": {"status": "posted"}}, {"id": 364516, "title": "온라인 경험(웹) 디자인", "career": "경력 5-15년", "wanted": {"status": "posted", "url": "https://www.wanted.co.kr/wd/364516"}, "saramin": {"status": "unknown"}, "remember": {"status": "posted"}}, {"id": 364589, "title": "국내 CX 운영 담당자 (매니저)", "career": "경력 3년 이상", "wanted": {"status": "posted", "url": "https://www.wanted.co.kr/wd/364589"}, "saramin": {"status": "unknown"}, "remember": {"status": "posted"}}];
+
+const worstRank = d => {
+  const s = ['saramin','remember','wanted'].map(p=>d[p].status);
+  if(s.includes('missing')) return 0;
+  if(s.includes('unknown')) return 1;
+  return 2;
+};
+DATA.forEach(d=>d._rank=worstRank(d));
+DATA.sort((a,b)=> a._rank-b._rank || a.id-b.id);
+
+function cellHTML(plat, c){
+  const meta = PLATFORMS[plat];
+  if(c.status==='posted'){
+    const url = c.url || meta.search;
+    return `<a class="pill ok" href="${url}" target="_blank" rel="noopener" title="${meta.name} 공고 열기">
+      <span class="dot"></span><span class="lbl-main">게시됨</span><span class="arrow">↗</span></a>`;
+  }
+  if(c.status==='missing'){
+    return `<a class="pill no" href="${meta.post}" target="_blank" rel="noopener" title="${meta.name}에 올리러 가기">
+      <span class="dot"></span><span class="lbl-main">누락</span><span class="lbl-hover">올리기</span><span class="arrow">↗</span></a>`;
+  }
+  return `<span class="pill maybe" title="자동 조회가 안 됐어요. ${meta.name}에서 직접 확인이 필요합니다.">
+    <span class="dot"></span>확인 필요</span>`;
+}
+
+function rowFlag(d){
+  if(d._rank===0) return `<span class="rowflag miss">누락 있음</span>`;
+  if(d._rank===1) return `<span class="rowflag maybe">확인 필요</span>`;
+  return '';
+}
+
+const tb = document.getElementById('tb');
+function render(list){
+  tb.innerHTML = list.map((d,i)=>`
+    <tr style="animation-delay:${Math.min(i*22,520)}ms">
+      <td class="posc">
+        <div class="ptitle"><span class="pid">#${d.id}</span><span>${d.title}</span></div>
+        <div class="pmeta"><span class="tag">${d.career}</span>${rowFlag(d)}</div>
+      </td>
+      <td class="cell">${cellHTML('wanted',d.wanted)}</td>
+      <td class="cell">${cellHTML('saramin',d.saramin)}</td>
+      <td class="cell">${cellHTML('remember',d.remember)}</td>
+    </tr>`).join('');
+  document.getElementById('empty').classList.toggle('show', list.length===0);
+  document.getElementById('rc').textContent = `${list.length}개 포지션 표시 중 · 전체 ${DATA.length}건`;
+}
+
+// stats
+const nMissing = DATA.filter(d=>d._rank===0).length;
+const nUnknown = DATA.filter(d=>d._rank===1).length;
+const nFull = DATA.filter(d=>d._rank===2).length;
+document.getElementById('stats').innerHTML = `
+  <div class="stat"><span class="bar" style="background:var(--ink)"></span><div class="k">전체 포지션</div><div class="v">${DATA.length}<span class="u">건</span></div><div class="note">노션 DB 기준 채용 중</div></div>
+  <div class="stat alert"><span class="bar"></span><div class="k">누락 있음</div><div class="v">${nMissing}<span class="u">건</span></div><div class="note">한 곳 이상 안 올라감 — 조치 필요</div></div>
+  <div class="stat warn"><span class="bar"></span><div class="k">확인 필요</div><div class="v">${nUnknown}<span class="u">건</span></div><div class="note">자동 조회 불가 (주로 리멤버)</div></div>
+  <div class="stat good"><span class="bar"></span><div class="k">완전 게시</div><div class="v">${nFull}<span class="u">건</span></div><div class="note">3곳 모두 정상 게시</div></div>`;
+
+document.getElementById('c-all').textContent = DATA.length;
+document.getElementById('c-missing').textContent = nMissing;
+document.getElementById('c-unknown').textContent = nUnknown;
+document.getElementById('c-full').textContent = nFull;
+
+// filter + search
+let filter='all', query='';
+function apply(){
+  let list = DATA.filter(d=>{
+    if(filter==='missing' && d._rank!==0) return false;
+    if(filter==='unknown' && d._rank!==1) return false;
+    if(filter==='full' && d._rank!==2) return false;
+    if(query && !(d.title.toLowerCase().includes(query) || String(d.id).includes(query) || d.career.includes(query))) return false;
+    return true;
+  });
+  render(list);
+}
+document.getElementById('chips').addEventListener('click',e=>{
+  const b=e.target.closest('.chip'); if(!b)return;
+  document.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));
+  b.classList.add('on'); filter=b.dataset.f; apply();
+});
+document.getElementById('q').addEventListener('input',e=>{query=e.target.value.trim().toLowerCase();apply();});
+
+apply();
+</script>
+</body>
+</html>
